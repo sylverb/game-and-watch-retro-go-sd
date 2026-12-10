@@ -201,6 +201,11 @@ void gui_apply_colors_to_overlay_clut(void)
     rgb888[LCD_OVERLAY_CLUT_WHITE] = 0x00FFFFFFu;
     rgb888[LCD_OVERLAY_CLUT_GRAY]  = 0x00404040u;
     rgb888[LCD_OVERLAY_CLUT_GRAY_DARK] = 0x00202020u;
+    /* Mario battery bars (odroid_overlay.c MARIO_BATT_*). Encode with the
+     * same RGB565→888 math as lcd_pack_color() so the look-up is exact and
+     * cart greens/reds cannot win the nearest-match. */
+    rgb888[LCD_OVERLAY_CLUT_BATT_GREEN]    = 0x0000FA00u; /* 0x07C0 */
+    rgb888[LCD_OVERLAY_CLUT_BATT_CRITICAL] = 0x00DE2800u; /* 0xD940 */
     lcd_set_overlay_clut(rgb888, LCD_OVERLAY_CLUT_MAX);
 }
 
