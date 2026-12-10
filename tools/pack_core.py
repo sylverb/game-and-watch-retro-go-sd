@@ -175,6 +175,8 @@ class SystemSpec:
             sys.exit(f"error: system name too long (max 31 bytes): {self.name!r}")
         if len(self.dirname.encode()) >= 16:
             sys.exit(f"error: dirname too long (max 15 bytes): {self.dirname!r}")
+        # On-disk field is 32 (31+NUL). Firmware stores it as " %s " in
+        # retro_emulator_t.exts[34] for strstr token matching.
         if len(self.extensions.encode()) >= 32:
             sys.exit(f"error: extensions too long (max 31 bytes): {self.extensions!r}")
         if len(self.cheat_ext.encode()) >= 8:
