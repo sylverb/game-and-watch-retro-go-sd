@@ -1527,7 +1527,19 @@ int odroid_savestate_menu(const char *title, const char *rom_path, bool show_pre
     rg_emu_states_t *savestates = odroid_system_emu_get_states(rom_path ?: app->romPath, 4);
     
     if (skip_on_single_used_slot && savestates->used <= 1) {
-        int result = savestates->used == 1 ? 0 : -1;
+        int result = -1;
+        if (savestates->used == 1) {
+            if (savestates->lastused) {
+                result = savestates->lastused->id;
+            } else {
+                for (int i = 0; i < 4; i++) {
+                    if (savestates->slots[i].is_used) {
+                        result = savestates->slots[i].id;
+                        break;
+                    }
+                }
+            }
+        }
         free(savestates);
         return result;
     }
