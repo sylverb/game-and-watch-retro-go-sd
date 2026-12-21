@@ -1,4 +1,7 @@
 /*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ *
  * Game & Watch Retro-Go firmware ABI
  *
  * Stable, versioned contract between this firmware and runtime-loaded

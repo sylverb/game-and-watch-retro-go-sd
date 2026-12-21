@@ -1,4 +1,7 @@
 /*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ *
  * Metadata embedded in an external "core" binary (/cores/<system>.bin) so
  * the launcher can discover classic emulator cores dynamically instead of
  * linking every system into the firmware ELF.

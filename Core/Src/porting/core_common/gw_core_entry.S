@@ -1,4 +1,7 @@
 /*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ *
  * Generic core entry trampoline.
  *
  * The firmware never links against any symbol from the core; it jumps to

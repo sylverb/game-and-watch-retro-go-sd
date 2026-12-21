@@ -1,3 +1,7 @@
+/*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ */
 #include "gw_core_i18n.h"
 
 #include <string.h>

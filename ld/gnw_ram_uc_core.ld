@@ -1,4 +1,7 @@
 /*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ *
  * Shared LUT8 LCD-bonus "core segment" region.
  *
  * INCLUDEd by both firmware linker scripts and any standalone core that

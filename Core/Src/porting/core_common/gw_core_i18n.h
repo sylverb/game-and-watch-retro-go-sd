@@ -1,4 +1,7 @@
 /*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ *
  * Per-core option-string i18n for standalone cores.
  *
  * Firmware exposes the active language code via ABI (`i18n_lang_code`);

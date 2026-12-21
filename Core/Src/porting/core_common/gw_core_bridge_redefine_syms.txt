@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Retro-Go SD core SDK contributors
 # core_common symbol renaming (objcopy --redefine-syms), shared by every
 # standalone core built from cores/_template/. Applied to every object file
 # that makes up a core EXCEPT gw_core_bridge.o itself (which defines the

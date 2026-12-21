@@ -1,4 +1,7 @@
 /*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ *
  * core_common — reusable ABI bridge for standalone "core" binaries.
  *
  * Every classic emulator core built outside the main firmware ELF (see

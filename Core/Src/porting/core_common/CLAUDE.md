@@ -5,6 +5,12 @@ model instead of linking it into the main firmware ELF. Loaded by Cursor via
 `.cursor/rules/core_common.mdc` when editing files under `porting/core_common/`
 or `cores/`.
 
+**License.** The SDK glue in this directory, the ABI/core/homebrew interface
+headers (`gw_firmware_abi.h`, `gnw_core_meta.h`, `gwhb.h`), the packers, and
+the shared core linker scripts are **MIT** (see `LICENSE` here). The rest of
+the firmware stays GPLv2. Cores may compile these MIT files into a binary
+under another GPL-compatible license, including GPLv3.
+
 ## Model
 
 Every classic core (gb/gbc, nes, sms/gg/sg/col, msx, pce, amstrad,

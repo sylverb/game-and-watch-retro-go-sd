@@ -1,4 +1,7 @@
 /*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ *
  * Shared C++ runtime support for standalone "core" binaries.
  *
  * Pulled in automatically by cores/_template/Makefile whenever a core sets

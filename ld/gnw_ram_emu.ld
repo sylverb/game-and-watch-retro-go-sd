@@ -1,4 +1,7 @@
 /*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ *
  * Shared RAM_EMU region definition.
  *
  * INCLUDEd from both the main firmware linker script

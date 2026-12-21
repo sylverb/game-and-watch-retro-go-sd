@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Retro-Go SD core SDK contributors
 """
 Package a standalone homebrew build into the GWHB-header .bin format
 loaded from /homebrews/ (see Core/Inc/retro-go/gwhb.h and

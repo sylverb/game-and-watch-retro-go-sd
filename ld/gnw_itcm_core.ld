@@ -1,4 +1,7 @@
 /*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ *
  * Shared ITCM "core segment" region definition.
  *
  * INCLUDEd by both the main firmware linker script (STM32H7B0VBTx_SDCARD.ld)

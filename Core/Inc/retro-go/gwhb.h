@@ -1,4 +1,7 @@
 /*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ *
  * Universal Homebrew Header (GWHB)
  *
  * Homebrew binaries live under /homebrews/\*.bin (one launcher tab; covers

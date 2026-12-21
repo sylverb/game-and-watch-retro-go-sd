@@ -375,5 +375,6 @@ Output under `release/` (`retro-go_update.bin` and bank-specific variants).
 - Donations: [PayPal](https://paypal.me/revlys)
 - Font: Fusion Pixel Font (SIL OFL 1.1)
 - Project license: **GPLv2** (some components MIT; respective copyrights apply)
+- Core/homebrew SDK glue (ABI bridge, packers, core linker scripts): **MIT** — see [`Core/Src/porting/core_common/LICENSE`](Core/Src/porting/core_common/LICENSE). Vendored firmware/HAL/FatFs headers keep their original licenses.
 
 </details>

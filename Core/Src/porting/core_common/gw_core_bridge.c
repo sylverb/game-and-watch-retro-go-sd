@@ -1,4 +1,7 @@
 /*
+ * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Retro-Go SD core SDK contributors
+ *
  * core_common bridge trampolines.
  *
  * One `core_<name>` function per entry of gw_firmware_abi_t that a classic
