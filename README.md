@@ -215,6 +215,9 @@ If the core is supporting cheat codes, place your cheat code files in /cheats fo
 **Can you add [system]?**  
 Anyone can now add a Core/Homebrew whithout the need to integrate it in the retro-go-sd project. Check Developper section.
 
+**After updating to Retro-Go-SD v2.x I don't see my games anymore**
+Emulators are now separated from Retro-Go-SD, you still can run the Core installer homebrew provided with Retro-Go-SD to install some cores, but it's recommended to check existing emulators/homebrews [here](https://julenvitoria.github.io/gnw-catalog/) to discover the amazing things that have been done by the community.
+
 </details>
 
 ---
@@ -226,7 +229,10 @@ Anyone can now add a Core/Homebrew whithout the need to integrate it in the retr
 
 ### Emulators
 
-Now cores are provided outside of this project. You can find various projects by me or some other people :
+Now cores are provided outside of this project.
+You can find a lot of existing projects on this page : https://julenvitoria.github.io/gnw-catalog/
+
+Here are some direct links to some of them :
 
 - [Amstrad CPC 6128](https://github.com/sylverb/caprice32-retro-go-sd)
 - [Atari 2600](https://github.com/sylverb/stella2014-retro-go-sd)
