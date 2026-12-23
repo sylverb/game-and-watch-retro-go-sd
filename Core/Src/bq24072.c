@@ -22,6 +22,11 @@
  * (drops update; unload spikes do not). Unplug forces a discharge re-latch
  * so a charger-inflated reading cannot stick.
  *
+ * PGOOD freeze only protects an existing latch. After a full power-off
+ * there is none: skipping the first sample leaves have_sample false,
+ * get_level() returns 0, and the charging HUD draws one red bar until
+ * the 5 s settle finally samples.
+ *
  * Also latches at init / boot_resample / wake_resample / mode_entry.
  *
  * Level map (Mario sub_8002d02): strict adc > thresh; PE7 low → chg tables;
@@ -459,10 +464,10 @@ int32_t bq24072_init(void)
     /*
      * Stock's displayed bars come from a rare latch (sub_80062b4), not from
      * a backlight-sag trough. Sample once here for the HUD latch.
+     * Always sample at init: PGOOD freeze needs a previous latch, and a
+     * cold boot with the charger already in has none.
      */
-    if (bq24072_data.power_good) {
-        printf("bq24072: init skipped (PGOOD freeze, stock)\n");
-    } else if (bq24072_fuel_update()) {
+    if (bq24072_fuel_update()) {
         bq24072_log_reading("init");
     } else {
         printf("bq24072: init ADC convert failed\n");
@@ -485,7 +490,7 @@ void bq24072_boot_resample(void)
     bq24072_handle_power_good();
     bq24072_handle_charging();
 
-    if (bq24072_data.power_good) {
+    if (bq24072_data.power_good && bq24072_data.have_sample) {
         printf("bq24072: boot_resample skipped (PGOOD freeze, stock)\n");
         return;
     }
@@ -644,7 +649,7 @@ void bq24072_wake_resample(void)
     bq24072_data.allow_rise = true;
     bq24072_clear_low_debounce("wake");
 
-    if (bq24072_data.power_good) {
+    if (bq24072_data.power_good && bq24072_data.have_sample) {
         printf("bq24072: wake_resample skipped (PGOOD) — allow_rise kept\n");
         return;
     }
@@ -865,17 +870,27 @@ void bq24072_poll(void)
         bq24072_plugged_state = bq24072_data.charging ? BQ24072_STATE_CHARGING
                                                       : BQ24072_STATE_FULL;
         if (!bq24072_data.charging) {
-            /* USB in, charge complete — hold HUD (stock-ish idle-on-adapter). */
+            /* USB in, charge complete — hold HUD (stock-ish idle-on-adapter).
+             * Still seed once if boot never latched (full pack, /CHG idle). */
+            if (!bq24072_data.have_sample
+                && bq24072_convert_async(&sample, now)) {
+                bq24072_sample_filter_latch(sample);
+                bq24072_last_info_ms = now;
+                bq24072_log_reading("charge_seed");
+            }
             return;
         }
-        if ((now - pgood_since_ms) < BQ24072_CHARGE_SETTLE_MS) {
+        /* Settle hides the USB sense bump only when a latch already exists. */
+        if (bq24072_data.have_sample
+            && (now - pgood_since_ms) < BQ24072_CHARGE_SETTLE_MS) {
             return;
         }
         if (!logged_charge_settle) {
             printf("bq24072: charge settle done — HUD may rise\n");
             logged_charge_settle = true;
         }
-        if (bq24072_last_info_ms != 0
+        if (bq24072_data.have_sample
+            && bq24072_last_info_ms != 0
             && (now - bq24072_last_info_ms) < (uint32_t)BQ24072_DISCHARGE_REFRESH_MS) {
             return;
         }

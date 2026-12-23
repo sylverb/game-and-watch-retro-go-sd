@@ -556,9 +556,14 @@ void odroid_system_switch_app(int app)
          * HAL_DeInit()'d LTDC and left 1V8/3V3 up, so the next lcd_init()
          * re-ran the SPI bring-up on a still-powered glass — intermittent
          * mis-init / visual glitches. Match the sleep path: cut rails, wait
-         * for collapse, then the post-boot lcd_init does a clean power cycle. */
+         * for collapse, then the post-boot lcd_init does a clean power cycle.
+         * 20 ms was shorter than one collapse window; keep rails down for
+         * the same 8 frames used at cold boot. */
         lcd_deinit(&hspi2);
-        HAL_Delay(20);
+        for (int i = 0; i < 4; i++) {
+            wdog_refresh();
+            HAL_Delay(50);
+        }
 
         HAL_DeInit();
 
@@ -578,7 +583,10 @@ void odroid_system_switch_app(int app)
 
         app_animate_lcd_brightness(odroid_display_get_backlight_raw(), 0, 10);
         lcd_deinit(&hspi2);
-        HAL_Delay(20);
+        for (int i = 0; i < 4; i++) {
+            wdog_refresh();
+            HAL_Delay(50);
+        }
 
         NVIC_SystemReset();
 #endif

@@ -372,8 +372,18 @@ int main(void)
   // Save the button states as early as possible
   boot_buttons = buttons_get();
 
-  /* Power on LCD and external Flash */
+  /* MX_GPIO_Init already cut 1V8/3V3. Wait for the panel rails to collapse
+   * before SPI bring-up: after reset the glass can still be live (charger,
+   * leftover charge), and lcd_init() on a still-powered controller is the
+   * white or upside-down screen. Cold boot keeps LTDC/SPI2 configured;
+   * lcd_deinit() is reserved for sleep and launcher return. */
   lcd_backlight_off();
+  for (int i = 0; i < 4; i++) {
+    wdog_refresh();
+    HAL_Delay(50);
+  }
+
+  /* Power on LCD and external Flash */
   lcd_init(&hspi2, &hltdc, LCD_INIT_CLEAR_BUFFERS);
 
   if (trigger_wdt_bsod) {
