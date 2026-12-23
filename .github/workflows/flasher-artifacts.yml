@@ -71,7 +71,7 @@ env:
     KO_KR=1
     JA_JP=1
   # SD-layout install zip (not *-debug.zip — that one is ELF/map only).
-  INSTALLER_HOMEBREW_ZIP_URL: https://github.com/sylverb/installer-retro-go-sd/releases/download/v1.0.0/installer-v1.0.0.zip
+  INSTALLER_HOMEBREW_ZIP_URL: https://github.com/sylverb/installer-retro-go-sd/releases/download/v1.0.1/installer-v1.0.1.zip
 
 jobs:
   build:
