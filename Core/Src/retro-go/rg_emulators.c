@@ -766,41 +766,23 @@ static bool emulator_add_folder_row(retro_emulator_t *emu, const char *path,
 }
 
 #if SD_CARD == 1
-/* Prefer "<dirname>/<dirname>.cue" (Redump / Fullset layout) via f_stat — one
- * lookup instead of readdir through dozens of Track*.bin LFNs per game.
- * Fall back to a directory scan when the cue name differs from the folder. */
+/* Collapse a per-game folder: every .cue in that folder becomes a list row
+ * at the parent browse level. Multi-disc dumps often keep several cues in
+ * one directory (Game.cue + Game (Disc 2).cue, or disc1.cue / disc2.cue). */
 static bool cdrom_collapse_game_dir(retro_emulator_t *emu, const char *path)
 {
     DIR dir;
     FILINFO fno;
     size_t path_len = strlen(path);
     char fullpath[RG_PATH_MAX];
-    const char *base;
-    char cue_name[256];
-    size_t base_len;
+    bool found = false;
 
     if (path_len + 6 >= RG_PATH_MAX)
         return false;
 
-    base = strrchr(path, '/');
-    base = base ? base + 1 : path;
-    base_len = strlen(base);
-    if (base_len > 0 && base_len + 4 < sizeof(cue_name)
-        && path_len + 1 + base_len + 4 < sizeof(fullpath))
-    {
-        memcpy(cue_name, base, base_len);
-        memcpy(cue_name + base_len, ".cue", 5);
-        memcpy(fullpath, path, path_len);
-        fullpath[path_len] = '/';
-        memcpy(fullpath + path_len + 1, cue_name, base_len + 5);
-        if (f_stat(fullpath, &fno) == FR_OK && !(fno.fattrib & AM_DIR))
-            return emulator_add_rom_file(emu, fullpath, cue_name, (uint32_t)fno.fsize);
-    }
-
     if (f_opendir(&dir, path) != FR_OK)
         return false;
 
-    bool found = false;
     while (emu->roms.count < emu->roms.maxcount)
     {
         wdog_refresh();
@@ -816,8 +798,10 @@ static bool cdrom_collapse_game_dir(retro_emulator_t *emu, const char *path)
             continue;
 
         snprintf(fullpath, sizeof(fullpath), "%s/%s", path, fno.fname);
-        found = emulator_add_rom_file(emu, fullpath, fno.fname, (uint32_t)fno.fsize);
-        break;
+        if (emulator_add_rom_file(emu, fullpath, fno.fname, (uint32_t)fno.fsize))
+            found = true;
+        else
+            break;
     }
     f_closedir(&dir);
     return found;
@@ -829,8 +813,9 @@ static bool cdrom_collapse_game_dir(retro_emulator_t *emu, const char *path)
  * after parent close (FatFs LFN safety).
  *
  * Pass 1 lists .cue files and any other file whose extension is in
- * emu->exts (compressed / single-file disc images). Pass 2 still collapses
- * subdirs that contain a .cue into one browser row. */
+ * emu->exts (compressed / single-file disc images). Pass 2 collapses
+ * subdirs that contain .cue files: every cue in that folder is listed
+ * at this browse level. */
 static void emulator_scan_cdrom_folder(retro_emulator_t *emu, const char *folder)
 {
     DIR dir;
@@ -1077,10 +1062,32 @@ static bool cdrom_cue_in_game_folder(const char *cue_path, const char *dirname, 
     root_len = strlen(root);
     if (strncmp(parent_out, root, root_len) != 0 || parent_out[root_len] != '/')
         return false;
-    /* Must be exactly one level under dirname (…/<dirname>/<game>), not
-     * deeper nested junk we might not want to wipe wholesale — still OK to
-     * delete that folder if the cue is there; collapse only uses one level. */
+    /* Collapse only uses one level under the current browse folder. */
     return true;
+}
+
+/* How many .cue files sit directly in `dir_path`. Used so deleting one disc
+ * from a multi-cue folder does not wipe the sibling discs. */
+static int cdrom_count_cues_in_dir(const char *dir_path)
+{
+    DIR dir;
+    FILINFO fno;
+    int count = 0;
+
+    if (f_opendir(&dir, dir_path) != FR_OK)
+        return 0;
+    while (count < 2)
+    {
+        wdog_refresh();
+        if (f_readdir(&dir, &fno) != FR_OK || fno.fname[0] == 0)
+            break;
+        if (fno.fname[0] == '.' || (fno.fattrib & AM_DIR))
+            continue;
+        if (filename_is_cue(fno.fname))
+            count++;
+    }
+    f_closedir(&dir);
+    return count;
 }
 
 /* Flat CD-ROM layout: delete FILE "…" siblings referenced by the cue, then the cue. */
@@ -1146,9 +1153,14 @@ static void emulator_delete_rom_storage(retro_emulator_file_t *file)
     if (file->ext && strcasecmp(file->ext, "cue") == 0 &&
         file->system && file->system->parse_type == GNW_PARSE_CDROM &&
         cdrom_extract_dirname(file->path, dirname, sizeof(dirname))) {
-        if (cdrom_cue_in_game_folder(file->path, dirname, parent, sizeof(parent)))
-            rg_storage_delete(parent);
-        else
+        if (cdrom_cue_in_game_folder(file->path, dirname, parent, sizeof(parent))) {
+            /* One cue in the folder: the folder is that game, bins included.
+             * Several cues: delete only this cue and the files it names. */
+            if (cdrom_count_cues_in_dir(parent) > 1)
+                emulator_delete_cdrom_flat(file->path);
+            else
+                rg_storage_delete(parent);
+        } else
             emulator_delete_cdrom_flat(file->path);
         return;
     }

@@ -64,8 +64,9 @@ typedef enum {
 /* How the launcher should populate a system's ROM browser list. GNW_PARSE_ROM
  * is the default (one file = one game, filtered by extension — see
  * scan_folder_cb()). GNW_PARSE_CDROM collapses per-game folders that contain
- * a .cue (see emulator_scan_cdrom_folder() / cdrom_collapse_game_dir()) and
- * also lists loose files whose extension is in gnw_core_system_t.extensions
+ * .cue files (see emulator_scan_cdrom_folder() / cdrom_collapse_game_dir()):
+ * every cue in that folder is listed at the parent browse level. Loose files
+ * whose extension is in gnw_core_system_t.extensions are listed too
  * (e.g. .chd / .iso next to cue+bin game folders). */
 typedef enum {
     GNW_PARSE_ROM   = 0,

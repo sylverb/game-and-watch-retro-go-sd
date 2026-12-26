@@ -107,7 +107,7 @@ typedef struct {
     char core_path[64];
 
     /* GNW_PARSE_ROM (plain per-file browse, scan_folder_cb) or
-     * GNW_PARSE_CDROM (.cue folder collapse + loose files matching exts,
+     * GNW_PARSE_CDROM (all .cue files in a game folder listed at parent + loose files matching exts,
      * emulator_scan_cdrom_folder) — see gnw_parse_type_t. Always
      * GNW_PARSE_ROM for compile-time tabs. */
     uint32_t parse_type;
